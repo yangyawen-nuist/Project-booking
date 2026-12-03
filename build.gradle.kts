@@ -1,7 +1,3 @@
-buildscript {
-    configurations["classpath"].resolutionStrategy.activateDependencyLocking()
-}
-
 plugins {
     kotlin("jvm") version "2.0.21"
     application
@@ -27,7 +23,6 @@ application {
     applicationDefaultJvmArgs = listOf("-Dfile.encoding=UTF-8")
 }
 tasks.withType<JavaExec>().configureEach { jvmArgs("-Dfile.encoding=UTF-8") }
-dependencyLocking { lockAllConfigurations() }
 tasks.test {
     useJUnitPlatform()
     javaLauncher.set(javaToolchains.launcherFor {
