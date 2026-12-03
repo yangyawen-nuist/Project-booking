@@ -1,4 +1,5 @@
 FROM gradle:8.10-jdk17 AS build
+USER root
 WORKDIR /workspace
 COPY . .
 RUN chmod +x gradlew && ./gradlew installDist --no-daemon
