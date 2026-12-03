@@ -1,5 +1,7 @@
 # Lab Booking
 
+[![build](https://github.com/yangyawen-nuist/Project-booking/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/yangyawen-nuist/Project-booking/actions/workflows/build.yml?query=branch%3Amain)
+
 Kotlin command-line application for laboratory equipment reservations.
 
 ## Overview
@@ -49,14 +51,11 @@ The inherited `--data PATH` option in `LabCommand` selects the JSON file and can
 
 ## Architecture and data structures
 
-`Main.kt` parses arguments through picocli command classes such as `Reserve`. Each command calls `Repository.transaction`, which loads data and passes a `BookingService` to the command. `DomainTest` constructs `BookingService(State(...))` directly without starting a CLI or creating files.
+Argument parsing uses picocli as an implementation detail. Each command calls `Repository.transaction`, which loads data and passes a `BookingService` to the command. `DomainTest` constructs `BookingService(State(...))` directly without starting a CLI or creating files.
 
-1. A hash-based map indexes equipment by ID, giving average O(1) lookup. `BookingService.equipment` uses `associateBy { it.id }.toMutableMap()`; `addEquipment` checks `id !in equipment`.
-2. A `TreeMap<LocalDateTime, Reservation>` indexes each device's reservations. `insert` calls `floorEntry(start)` and `ceilingEntry(start)`, each O(log n). Stored intervals have already passed overlap validation, so these two neighbors are sufficient to detect a conflict. A new 10:30-11:30 slot is rejected when 10:00-11:00 already exists.
+Equipment is indexed by ID; each device's bookings use a `TreeMap` to check the neighboring intervals for overlaps.
 
-`Repository.executeLocked` reconstructs `BookingService` from JSON, rechecking duplicate IDs and conflicts. `transaction` acquires `channel.lock()` before reading. The lock file appends `.lck` to the JSON filename, serializing independent CLI processes using the same data file.
-
-`Repository.save` writes a temporary file in the same directory, then calls `Files.move` with `ATOMIC_MOVE` and `REPLACE_EXISTING`. A failed business action never reaches `save`; `RepositoryTest` compares the file before and after a failed transaction. Invalid JSON or an unsupported atomic replacement returns a data-access error and leaves the original file in place.
+`Repository` uses a `FileChannel` lock across reading, validation and writing to serialize CLI processes using the same data file. Saving writes a temporary file and replaces the JSON with `ATOMIC_MOVE`; failed business actions do not write. These existing storage safeguards are retained for data safety.
 
 This implementation targets a small, single-machine laboratory. `Cancel` only requires an ID; anyone who knows it can cancel that reservation. There is no authentication, administrator role or network interface. `LocalDateTime` does not resolve daylight-saving changes. Concurrent calls from multiple threads inside one JVM have not been tested.
 
@@ -76,11 +75,11 @@ This implementation targets a small, single-machine laboratory. `Cancel` only re
 | JaCoCo XML | build/reports/jacoco/test/jacocoTestReport.xml |
 | Detekt | build/reports/detekt/detekt.html |
 
-The current local build passes all 10 tests: 5 in `DomainTest`, 3 in `RepositoryTest`, and 2 in `CliTest`. JaCoCo reports 137/157 covered lines (87.26%) and 51/54 covered branches (94.44%). Detekt reports 0 unresolved findings. See [VALIDATION.md](docs/VALIDATION.md) for commands and earlier measurements. GitHub Actions runs the same build and uploads `build/reports/` as the `quality-reports` artifact.
+The v1.0.1 baseline passes all 10 tests: 5 in `DomainTest`, 3 in `RepositoryTest`, and 2 in `CliTest`. JaCoCo reports 137/157 covered lines (87.26%) and 51/54 covered branches (94.44%). Detekt reports 0 unresolved findings. See [VALIDATION.md](docs/VALIDATION.md) for historical measurements. `build` now also checks a minimum line coverage of 87.26%, without excluding application files. Detekt is an optional extra static-checking tool, not a stated course requirement.
 
 Tests exercise adjacent and overlapping slots, cancellation, snapshot rebuilding, invalid input, transaction rollback, corrupt JSON and command parsing. No files are excluded from JaCoCo in `build.gradle.kts`.
 
-Direct versions are explicit in `build.gradle.kts`, including picocli 4.7.6 and JUnit 5.11.3. `gradle.lockfile` and `buildscript-gradle.lockfile` lock transitive application and plugin dependencies. The Wrapper properties fix Gradle 8.10.2 and its distribution SHA-256.
+Direct versions are explicit in `build.gradle.kts`, including picocli 4.7.6 and JUnit 5.11.3. The Wrapper properties fix Gradle 8.10.2 and its distribution SHA-256.
 
 `config/detekt.yml` disables `MagicNumber` for inline limits such as 32, 80 and 100 in `Domain.kt`, and exit codes 1 and 3 in `Main.kt`. Only the process entry point suppresses `SpreadOperator`: picocli's Java vararg interface requires `execute(*args)`, copying a small argument array once. The project has no Detekt baseline.
 
@@ -88,9 +87,59 @@ Direct versions are explicit in `build.gradle.kts`, including picocli 4.7.6 and 
 
 This repository uses `main` and four feature branches. [PR #1](https://github.com/yangyawen-nuist/Project-booking/pull/1) added the domain layer, [PR #2](https://github.com/yangyawen-nuist/Project-booking/pull/2) added persistence, and [PR #3](https://github.com/yangyawen-nuist/Project-booking/pull/3) added the CLI. [PR #4](https://github.com/yangyawen-nuist/Project-booking/pull/4) added CI and documentation. All four are merged. The [PR check](https://github.com/yangyawen-nuist/Project-booking/actions/runs/45942560381) and [main build](https://github.com/yangyawen-nuist/Project-booking/actions/runs/45942936968) both passed. See [WORKFLOW.md](docs/WORKFLOW.md) and [PR_GUIDE.md](docs/PR_GUIDE.md).
 
+The course-alignment changes are prepared on local feature branches. Their new CI results and PRs are pending; earlier successful runs do not verify these changes. See [COURSE_ALIGNMENT.md](docs/COURSE_ALIGNMENT.md) for the proposed review order.
+
+## Continuous integration (L05)
+
+The build workflow runs a Java 17/21 matrix on pushes and pull requests. Compilation targets Java 17; `-PtestJavaVersion` selects the actual test JVM in each job. `gradle/actions/setup-gradle` manages the dependency cache (enabled with `cache-disabled: false`); `cache: gradle` is a `setup-java` input and is intentionally not passed to `setup-gradle`. Cache reuse requires a later run with a compatible cache and is not guaranteed on the first run. Cache restore messages are distinct from Gradle task outputs such as `FROM-CACHE`.
+
+Each job uploads a separate `quality-reports-java-17` or `quality-reports-java-21` artifact. The badge above tracks remote `main`; it will verify the new configuration only after the changes reach that branch and its run completes.
+
+## Container (L06)
+
+`Dockerfile` uses a Gradle/JDK 17 build stage and an Eclipse Temurin 17 JRE runtime stage. Only the `installDist` output is copied to the runtime image. The launcher keeps `-Dfile.encoding=UTF-8`; the runtime user is `booking` (UID/GID 10001), and `/app/data` is a volume. Build tools and source are absent from the final image.
+
+```bash
+docker build -t lab-booking:course .
+docker volume create lab-booking-data
+docker run --rm -v lab-booking-data:/app/data lab-booking:course equipment-add --id microscope --name Microscope
+docker run --rm -v lab-booking-data:/app/data lab-booking:course equipment-list
+```
+
+For a Linux bind mount, first give UID 10001 write access to the chosen directory:
+
+```bash
+mkdir -p data
+sudo chown 10001:10001 data
+docker run --rm -v "$(pwd)/data:/app/data" lab-booking:course equipment-list
+```
+
+On PowerShell, use `--mount "type=bind,source=$($PWD.Path)\data,target=/app/data"` after creating `data`; host permissions must allow the container user to write. A named volume avoids host-specific bind-mount ownership setup.
+
+This is a CLI without an HTTP endpoint: validate command output, persisted JSON and exit codes rather than `curl`. The multi-stage design reduces the contents of the runtime image; actual size savings must be measured after a successful build. No Compose file is added: the single-process CLI does not satisfy L07's backend/web service orchestration requirement.
+
+## Image registry (L08)
+
+After the Java matrix succeeds, only a pushed stable version tag such as a future `v1.1.0` enables image publication. Branch pushes and pull requests do not publish. The workflow authenticates using `GITHUB_TOKEN` and writes three tags under `ghcr.io/yangyawen-nuist/project-booking`: the version, the version plus short commit SHA, and `latest`. The published digest is recorded in the workflow summary and `image-release-<version>` artifact. Existing tags, including `v1.0.1`, must not be moved or repushed to publish changed code.
+
+After a real release, verify the image by removing the local tag, pulling again, and rerunning against the same data volume:
+
+```bash
+# Example for a future release; these commands are not a record of publication.
+IMAGE=ghcr.io/yangyawen-nuist/project-booking:1.1.0
+docker pull "$IMAGE"
+docker run --rm -v lab-booking-data:/app/data "$IMAGE" equipment-list
+docker image rm "$IMAGE"
+docker pull "$IMAGE"
+docker image inspect "$IMAGE" --format '{{json .RepoDigests}}'
+docker run --rm -v lab-booking-data:/app/data "$IMAGE" equipment-list
+```
+
+Private packages require `docker login ghcr.io` with read access before pulling. This project supplies one image; it does not claim to meet Lab 8's two-image requirement. Publication, removal/pull validation and a real digest remain unverified until actually executed.
+
 ## Reflection
 
-Looking back at the build record, the first failure was the dependency-lock configuration in `build.gradle.kts`. The initial idea was to enable locking alongside checks for dynamic and changing versions. Gradle rejected that combination; removing the dynamic-version check exposed the same conflict with the changing-version check. Keeping locking and generating two lockfiles allowed the build to continue.
+During this revision, the Java 17 toolchain exposed an important CI detail: changing `setup-java` alone would still let Gradle choose Java 17 for tests in both matrix jobs. The build now selects the test launcher explicitly while keeping Java 17 as the compilation target. The new configuration needs its own remote run; historical green checks cannot stand in for that evidence.
 
 The next issue was `Repository.transaction`. Reading, applying business changes and saving were all nested inside the file lock because keeping the sequence together seemed easier to follow. Detekt reported excessive nesting and a lost exception cause. The repair moved the locked operations into `executeLocked` and passed the original exception into the new exception. The lock still covers the entire operation.
 
