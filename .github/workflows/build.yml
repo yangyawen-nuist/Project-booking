@@ -84,3 +84,46 @@ jobs:
         with:
           name: image-release-${{ steps.release.outputs.version }}
           path: image-release.txt
+      - name: Verify registry pull and persistent CLI data
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}:${{ steps.release.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VOLUME="booking-verify-$GITHUB_RUN_ID"
+          docker volume create "$VOLUME" >/dev/null
+          trap 'docker volume rm "$VOLUME" >/dev/null' EXIT
+          expect_exit() {
+            local expected="$1"
+            shift
+            set +e
+            "$@" >> container-verification.txt 2>&1
+            local actual=$?
+            set -e
+            printf 'expected=%s actual=%s\n' "$expected" "$actual" >> container-verification.txt
+            test "$actual" -eq "$expected"
+          }
+          docker pull "$IMAGE"
+          expect_exit 0 docker run --rm -v "$VOLUME:/app/data" "$IMAGE" equipment-add --id microscope --name Microscope
+          expect_exit 1 docker run --rm -v "$VOLUME:/app/data" "$IMAGE" equipment-add --id microscope --name Duplicate
+          expect_exit 2 docker run --rm "$IMAGE" unknown
+          docker run --rm -v "$VOLUME:/app/data" "$IMAGE" equipment-list | tee -a container-verification.txt
+          grep -F Microscope container-verification.txt
+          docker run --rm -v "$VOLUME:/app/data" --entrypoint cat "$IMAGE" /app/data/bookings.json > persisted-bookings.json
+          grep -F microscope persisted-bookings.json
+          printf '{"equipment":[null],"reservations":[]}' > invalid-state.json
+          expect_exit 3 docker run --rm -v "$VOLUME:/app/data" --mount "type=bind,source=$PWD/invalid-state.json,target=/app/data/invalid-state.json,readonly" "$IMAGE" --data /app/data/invalid-state.json equipment-list
+          docker image rm "$IMAGE"
+          docker pull "$IMAGE"
+          docker run --rm -v "$VOLUME:/app/data" "$IMAGE" equipment-list | tee repulled-equipment.txt
+          grep -F Microscope repulled-equipment.txt
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' >> container-verification.txt
+          docker image inspect "$IMAGE" --format 'runtime image bytes={{.Size}}' >> container-verification.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: container-verification-${{ steps.release.outputs.version }}
+          path: |
+            container-verification.txt
+            persisted-bookings.json
+            repulled-equipment.txt

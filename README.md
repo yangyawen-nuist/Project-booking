@@ -4,6 +4,8 @@
 
 Kotlin command-line application for laboratory equipment reservations.
 
+Submission version: **1.1.0**. [Repository](https://github.com/yangyawen-nuist/Project-booking) · [Final Git tag v1.1.0](https://github.com/yangyawen-nuist/Project-booking/tree/v1.1.0) · [Build runs](https://github.com/yangyawen-nuist/Project-booking/actions/workflows/build.yml). The annotated tag identifies the complete submission; earlier v1.0.0/v1.0.1 tags are preserved.
+
 ## Overview
 
 Register equipment, reserve time slots, list reservations and cancel them by ID. `Repository` saves equipment and bookings in `data/bookings.json`, so separate command invocations share the same data.
@@ -75,11 +77,13 @@ This implementation targets a small, single-machine laboratory. `Cancel` only re
 | JaCoCo XML | build/reports/jacoco/test/jacocoTestReport.xml |
 | Detekt | build/reports/detekt/detekt.html |
 
-The v1.0.1 baseline passes all 10 tests: 5 in `DomainTest`, 3 in `RepositoryTest`, and 2 in `CliTest`. JaCoCo reports 137/157 covered lines (87.26%) and 51/54 covered branches (94.44%). Detekt reports 0 unresolved findings. See [VALIDATION.md](docs/VALIDATION.md) for historical measurements. `build` now also checks a minimum line coverage of 87.26%, without excluding application files. Detekt is an optional extra static-checking tool, not a stated course requirement.
+Local verification of version 1.1.0 passes all 10 tests on Java 17 and 21: 5 in `DomainTest`, 3 in `RepositoryTest`, and 2 in `CliTest`. JaCoCo reports 137/157 covered lines (87.26%) and 51/54 covered branches (94.44%). Detekt reports 0 unresolved findings. See [VALIDATION.md](docs/VALIDATION.md) for historical measurements. `build` also checks a minimum line coverage of 87.26%, without excluding application files. Detekt is the chosen static-analysis tool for the submission; its particular implementation is an optional choice within the course's code-quality requirement.
 
 Tests exercise adjacent and overlapping slots, cancellation, snapshot rebuilding, invalid input, transaction rollback, corrupt JSON and command parsing. No files are excluded from JaCoCo in `build.gradle.kts`.
 
 Direct versions are explicit in `build.gradle.kts`, including picocli 4.7.6 and JUnit 5.11.3. The Wrapper properties fix Gradle 8.10.2 and its distribution SHA-256.
+
+The submission requirements also require locked dependencies. `gradle.lockfile` locks resolved project dependencies, and `buildscript-gradle.lockfile` locks the buildscript classpath. Both files and their locking configuration are restored from v1.0.1. Normal builds use the committed locks; update them deliberately with `./gradlew build --write-locks` only when changing dependencies, and review the resulting diff.
 
 `config/detekt.yml` disables `MagicNumber` for inline limits such as 32, 80 and 100 in `Domain.kt`, and exit codes 1 and 3 in `Main.kt`. Only the process entry point suppresses `SpreadOperator`: picocli's Java vararg interface requires `execute(*args)`, copying a small argument array once. The project has no Detekt baseline.
 
@@ -87,7 +91,7 @@ Direct versions are explicit in `build.gradle.kts`, including picocli 4.7.6 and 
 
 This repository uses `main` and four feature branches. [PR #1](https://github.com/yangyawen-nuist/Project-booking/pull/1) added the domain layer, [PR #2](https://github.com/yangyawen-nuist/Project-booking/pull/2) added persistence, and [PR #3](https://github.com/yangyawen-nuist/Project-booking/pull/3) added the CLI. [PR #4](https://github.com/yangyawen-nuist/Project-booking/pull/4) added CI and documentation. All four are merged. The [PR check](https://github.com/yangyawen-nuist/Project-booking/actions/runs/45942560381) and [main build](https://github.com/yangyawen-nuist/Project-booking/actions/runs/45942936968) both passed. See [WORKFLOW.md](docs/WORKFLOW.md) and [PR_GUIDE.md](docs/PR_GUIDE.md).
 
-The course-alignment changes are prepared on local feature branches. Their new CI results and PRs are pending; earlier successful runs do not verify these changes. See [COURSE_ALIGNMENT.md](docs/COURSE_ALIGNMENT.md) for the proposed review order.
+The course-alignment changes were merged through [PR #5 (matrix and cache)](https://github.com/yangyawen-nuist/Project-booking/pull/5), [PR #6 (container)](https://github.com/yangyawen-nuist/Project-booking/pull/6), [PR #7 (registry)](https://github.com/yangyawen-nuist/Project-booking/pull/7), and [PR #8 (README)](https://github.com/yangyawen-nuist/Project-booking/pull/8), each with successful remote checks. Dependency locking is retained according to the final submission requirements. See [COURSE_ALIGNMENT.md](docs/COURSE_ALIGNMENT.md) for the course mapping and preparation history. The owner merged these PRs with assistant support; independent peer review is not claimed.
 
 ## Continuous integration (L05)
 
@@ -120,12 +124,12 @@ This is a CLI without an HTTP endpoint: validate command output, persisted JSON 
 
 ## Image registry (L08)
 
-After the Java matrix succeeds, only a pushed stable version tag such as a future `v1.1.0` enables image publication. Branch pushes and pull requests do not publish. The workflow authenticates using `GITHUB_TOKEN` and writes three tags under `ghcr.io/yangyawen-nuist/project-booking`: the version, the version plus short commit SHA, and `latest`. The published digest is recorded in the workflow summary and `image-release-<version>` artifact. Existing tags, including `v1.0.1`, must not be moved or repushed to publish changed code.
+After the Java matrix succeeds, only a pushed stable version tag such as `v1.1.0` enables image publication. Branch pushes and pull requests do not publish. The workflow authenticates using `GITHUB_TOKEN` and writes three tags under `ghcr.io/yangyawen-nuist/project-booking`: the version, the version plus short commit SHA, and `latest`. The published digest is recorded in the workflow summary and `image-release-<version>` artifact. Existing tags, including `v1.0.1`, must not be moved or repushed to publish changed code.
 
 After a real release, verify the image by removing the local tag, pulling again, and rerunning against the same data volume:
 
 ```bash
-# Example for a future release; these commands are not a record of publication.
+# Commands for the 1.1.0 release; this example is not an execution log.
 IMAGE=ghcr.io/yangyawen-nuist/project-booking:1.1.0
 docker pull "$IMAGE"
 docker run --rm -v lab-booking-data:/app/data "$IMAGE" equipment-list
