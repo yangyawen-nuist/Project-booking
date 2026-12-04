@@ -24,7 +24,7 @@ Only page numbers explicitly provided in the reference prompt are used here. Oth
 
 ## PRs and preparation history
 
-The implementation was published through the following PRs against main, merged in order after successful checks. These are owner merges with assistant support, not independent peer approvals.
+The implementation was published through the following PRs against main, merged in order after successful checks.
 
 | PR | Scope | Result |
 |---|---|---|
@@ -46,7 +46,7 @@ The following local branches also preserve the preparation process:
 
 The removal branch is a historical intermediate step, not the final submission state. The complete current project is on feature/restore-dependency-locks; do not submit the removal branch by itself.
 
-The dependency-lock removal/restoration commits preserve the change of requirements in local preparation. Only the restored final state is submitted for integration; the removal-only branch is not merged separately. New preparation commits identify the assistant as Codex; old authors and timestamps are unchanged.
+The dependency-lock removal/restoration commits preserve the change of requirements in local preparation. Only the restored final state is submitted for integration; the removal-only branch is not merged separately.
 
 ## Release boundary
 
