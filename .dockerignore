@@ -1,0 +1,15 @@
+.git
+.github
+.gradle
+.kotlin
+.idea
+build
+data
+docs
+work
+outputs
+*.log
+*.zip
+*.bundle
+*.iml
+README.md
