@@ -81,6 +81,8 @@ Tests exercise adjacent and overlapping slots, cancellation, snapshot rebuilding
 
 Direct versions are explicit in `build.gradle.kts`, including picocli 4.7.6 and JUnit 5.11.3. The Wrapper properties fix Gradle 8.10.2 and its distribution SHA-256.
 
+The submission requirements also require locked dependencies. `gradle.lockfile` locks resolved project dependencies, and `buildscript-gradle.lockfile` locks the buildscript classpath. Both files and their locking configuration are restored from v1.0.1. Normal builds use the committed locks; update them deliberately with `./gradlew build --write-locks` only when changing dependencies, and review the resulting diff.
+
 `config/detekt.yml` disables `MagicNumber` for inline limits such as 32, 80 and 100 in `Domain.kt`, and exit codes 1 and 3 in `Main.kt`. Only the process entry point suppresses `SpreadOperator`: picocli's Java vararg interface requires `execute(*args)`, copying a small argument array once. The project has no Detekt baseline.
 
 ## Development workflow
