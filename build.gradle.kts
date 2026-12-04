@@ -28,15 +28,34 @@ application {
 }
 tasks.withType<JavaExec>().configureEach { jvmArgs("-Dfile.encoding=UTF-8") }
 dependencyLocking { lockAllConfigurations() }
-tasks.test { useJUnitPlatform(); finalizedBy(tasks.jacocoTestReport) }
+tasks.test {
+    useJUnitPlatform()
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(providers.gradleProperty("testJavaVersion").orElse("17").get()))
+    })
+    finalizedBy(tasks.jacocoTestReport)
+}
 jacoco { toolVersion = "0.8.12" }
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
     reports { xml.required.set(true); html.required.set(true) }
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.8726".toBigDecimal()
+            }
+        }
+    }
 }
 detekt {
     toolVersion = "1.23.7"
     buildUponDefaultConfig = true
     config.setFrom(files("config/detekt.yml"))
 }
-tasks.check { dependsOn(tasks.detekt) }
+tasks.check { dependsOn(tasks.detekt, tasks.jacocoTestCoverageVerification) }
