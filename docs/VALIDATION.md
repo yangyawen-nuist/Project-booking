@@ -1,5 +1,13 @@
 # Validation record
 
+## Version 1.1.0 submission revision (2026-12-04)
+
+Local `build installDist --offline --no-daemon -PtestJavaVersion=17` and `build --offline --no-daemon -PtestJavaVersion=21` passed using actual Java 17 and 21 test launchers. All 10 existing tests pass, with 137/157 covered lines (87.26%), 51/54 covered branches (94.44%), and no unresolved Detekt findings. The standalone launcher prints 1.1.0. Both dependency lockfiles are restored from v1.0.1 and used by these builds. Local runs reuse existing Gradle downloads; they do not prove a fresh laboratory-machine empty-cache build.
+
+The remote checks on PRs [#5](https://github.com/yangyawen-nuist/Project-booking/pull/5), [#6](https://github.com/yangyawen-nuist/Project-booking/pull/6), [#7](https://github.com/yangyawen-nuist/Project-booking/pull/7), and [#8](https://github.com/yangyawen-nuist/Project-booking/pull/8) passed. Follow the [workflow runs](https://github.com/yangyawen-nuist/Project-booking/actions/workflows/build.yml) for the final integration and new v1.1.0 tag, rather than treating older run links below as validation of the revision. Local Docker build was attempted but its host-configured proxy prevented base-image downloads; container success is not inferred from JVM tests.
+
+The following sections preserve the original v1.0.1 validation history.
+
 ## Current repository
 
 Repository: https://github.com/yangyawen-nuist/Project-booking

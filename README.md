@@ -124,12 +124,12 @@ This is a CLI without an HTTP endpoint: validate command output, persisted JSON 
 
 ## Image registry (L08)
 
-After the Java matrix succeeds, only a pushed stable version tag such as a future `v1.1.0` enables image publication. Branch pushes and pull requests do not publish. The workflow authenticates using `GITHUB_TOKEN` and writes three tags under `ghcr.io/yangyawen-nuist/project-booking`: the version, the version plus short commit SHA, and `latest`. The published digest is recorded in the workflow summary and `image-release-<version>` artifact. Existing tags, including `v1.0.1`, must not be moved or repushed to publish changed code.
+After the Java matrix succeeds, only a pushed stable version tag such as `v1.1.0` enables image publication. Branch pushes and pull requests do not publish. The workflow authenticates using `GITHUB_TOKEN` and writes three tags under `ghcr.io/yangyawen-nuist/project-booking`: the version, the version plus short commit SHA, and `latest`. The published digest is recorded in the workflow summary and `image-release-<version>` artifact. Existing tags, including `v1.0.1`, must not be moved or repushed to publish changed code.
 
 After a real release, verify the image by removing the local tag, pulling again, and rerunning against the same data volume:
 
 ```bash
-# Example for a future release; these commands are not a record of publication.
+# Commands for the 1.1.0 release; this example is not an execution log.
 IMAGE=ghcr.io/yangyawen-nuist/project-booking:1.1.0
 docker pull "$IMAGE"
 docker run --rm -v lab-booking-data:/app/data "$IMAGE" equipment-list
