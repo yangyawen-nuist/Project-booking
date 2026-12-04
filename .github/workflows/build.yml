@@ -112,7 +112,7 @@ jobs:
           docker run --rm -v "$VOLUME:/app/data" --entrypoint cat "$IMAGE" /app/data/bookings.json > persisted-bookings.json
           grep -F microscope persisted-bookings.json
           printf '{"equipment":[null],"reservations":[]}' > invalid-state.json
-          expect_exit 3 docker run --rm --mount "type=bind,source=$PWD/invalid-state.json,target=/app/invalid-state.json,readonly" "$IMAGE" --data /app/invalid-state.json equipment-list
+          expect_exit 3 docker run --rm -v "$VOLUME:/app/data" --mount "type=bind,source=$PWD/invalid-state.json,target=/app/data/invalid-state.json,readonly" "$IMAGE" --data /app/data/invalid-state.json equipment-list
           docker image rm "$IMAGE"
           docker pull "$IMAGE"
           docker run --rm -v "$VOLUME:/app/data" "$IMAGE" equipment-list | tee repulled-equipment.txt
