@@ -8,7 +8,7 @@ import java.nio.file.Path
 import kotlin.system.exitProcess
 
 @Command(
-    name = "lab-booking", mixinStandardHelpOptions = true, version = ["1.0.0"],
+    name = "lab-booking", mixinStandardHelpOptions = true, version = ["1.1.0"],
     description = ["Laboratory equipment booking. Times use local laboratory time."],
     subcommands = [AddEquipment::class, ListEquipment::class, Reserve::class, ListBookings::class, Cancel::class],
 )
