@@ -4,7 +4,7 @@
 
 Kotlin command-line application for laboratory equipment reservations.
 
-Submission version: **1.1.0**. [Repository](https://github.com/yangyawen-nuist/Project-booking) · [Final Git tag v1.1.0](https://github.com/yangyawen-nuist/Project-booking/tree/v1.1.0) · [Build runs](https://github.com/yangyawen-nuist/Project-booking/actions/workflows/build.yml). The annotated tag identifies the complete submission; earlier v1.0.0/v1.0.1 tags are preserved.
+Submission version: **1.1.0**. [Repository](https://github.com/yangyawen-nuist/Project-booking) · [Final Git tag v1.1.0](https://github.com/yangyawen-nuist/Project-booking/tree/v1.1.0) · [Build runs](https://github.com/yangyawen-nuist/Project-booking/actions/workflows/build.yml). The annotated tag identifies the complete submission. Earlier versions remain available by their version tags.
 
 ## Overview
 

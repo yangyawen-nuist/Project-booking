@@ -7,14 +7,14 @@ Repository: https://github.com/yangyawen-nuist/Project-booking
 | [#1](https://github.com/yangyawen-nuist/Project-booking/pull/1) | Equipment and reservation rules | b2219a4 | Merged |
 | [#2](https://github.com/yangyawen-nuist/Project-booking/pull/2) | JSON persistence | 058ec42 | Merged |
 | [#3](https://github.com/yangyawen-nuist/Project-booking/pull/3) | CLI commands and parsing | eacf9e1 | Merged |
-| [#4](https://github.com/yangyawen-nuist/Project-booking/pull/4) | CI and documentation | 68f9829 | Merged |
+| [#4](https://github.com/yangyawen-nuist/Project-booking/pull/4) | CI and documentation | 81b6695 | Merged |
 
 The owner created and merged all four PRs in GitHub. Each feature branch was created from the preceding merged `main`. Preserve these branches and the merge history for the assignment.
 
 ## Successful remote builds
 
 - [PR #4 validation](https://github.com/yangyawen-nuist/Project-booking/actions/runs/45942560381): completed, success.
-- [Main build after PR #4](https://github.com/yangyawen-nuist/Project-booking/actions/runs/45942936968): completed, success; commit `68f9829432a5d6731c8598cd4c8f421227c91fef`.
+- [Main build after PR #4](https://github.com/yangyawen-nuist/Project-booking/actions/runs/45942936968): completed, success; commit `81b66958839f4523784f83e5bb7987d81a554349`.
 
 These outcomes were checked through the GitHub Actions API. The workflow uses Ubuntu and Java 17. Download `quality-reports` from the Artifacts section of the main run to retain its test, coverage and Detekt reports.
 
