@@ -1,6 +1,6 @@
 # Course-alignment implementation notes
 
-Base: `e99daa88fa7763093d2eef63423321190aaef729`, the supplied final package and remote main when inspected. Original commits and annotated tags are preserved. These notes describe project changes; the existing experiment reports are deferred until project acceptance.
+This file describes the tooling used in the submitted project. The README identifies the repository and final version tag; the accompanying reports record verification results.
 
 ## Scope
 
@@ -44,12 +44,12 @@ The following local branches also preserve the preparation process:
 | feature/remove-dependency-locks | Remove the confirmed out-of-scope locking configuration | L02/L03 build simplification |
 | feature/restore-dependency-locks | Restore locking to meet the subsequently supplied final submission requirements | Final submission item 2 |
 
-The removal branch is a historical intermediate step, not the final submission state. The complete current project is on feature/restore-dependency-locks; do not submit the removal branch by itself.
+The removal branch is a historical intermediate step, not the final submission state. The complete current project is on main; do not submit the removal branch by itself.
 
 The dependency-lock removal/restoration commits preserve the change of requirements in local preparation. Only the restored final state is submitted for integration; the removal-only branch is not merged separately.
 
 ## Release boundary
 
-Do not move or recreate v1.0.0 or v1.0.1. The final submission uses a new v1.1.0 annotated tag on the merged submission commit after its build passes. Both the Gradle distribution and CLI version are 1.1.0. Release image tags come from the new Git tag; registry results must be read from that tag's completed workflow.
+The final submission is identified by annotated tag v1.1.0 on a verified submission commit. Both the Gradle distribution and CLI version are 1.1.0. Release image tags come from the new Git tag; registry results must be read from that tag's completed workflow.
 
 The release workflow records actual tags and the digest returned by the registry. Until publication and local remove/pull/run verification happen, no registry digest or successful container result is asserted. Docker size savings also require a measured comparison.
